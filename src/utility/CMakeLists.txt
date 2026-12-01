@@ -10,6 +10,8 @@ add_library(cppweather-utility
     iresult.h
     errorhandling.h
     signal.h
+    filereader.cpp
+    filereader.h
 )
 
 target_include_directories(cppweather-utility

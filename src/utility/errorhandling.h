@@ -7,6 +7,27 @@
 
 namespace utility
 {
+struct FileError: public IResult
+{
+    std::string type;
+    std::string message;
+
+    FileError(std::string t, std::string m):
+    type(t),
+    message(m)
+    {}
+
+    std::string GetType() const override
+    {
+        return type;
+    }
+
+    std::string GetMessage() const override
+    {
+        return message;
+    }
+};
+
 struct ParsingError: public IResult
 {
     std::string type;
