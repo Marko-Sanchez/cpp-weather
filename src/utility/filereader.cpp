@@ -30,6 +30,11 @@ std::expected<std::vector<std::string>, FileError> FileReader::ReadFile(const st
         }
     }
 
+    if (!multiline.empty())
+    {
+        container.emplace_back(std::move(multiline));
+    }
+
     if (in.bad())
     {
         return std::unexpected(FileError("FileError", std::format("File ({}) read error", name.string())));
