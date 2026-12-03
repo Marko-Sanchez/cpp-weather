@@ -4,7 +4,7 @@
 #include "drawablecomponent.h"
 #include <raylib.h>
 
-#include <string_view>
+#include <string>
 
 namespace render
 {
@@ -14,7 +14,7 @@ private:
 
     const Font* _font;
 
-    const std::string_view _text;
+    const std::string _text;
     const float _xPosition;
     const float _yPosition;
     const float _textWidth;

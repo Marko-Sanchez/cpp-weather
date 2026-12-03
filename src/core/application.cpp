@@ -5,17 +5,22 @@
 #include <chrono>
 #include <cmath>
 #include <print>
+#include <string_view>
+#include <future>
 #include <thread>
 
 #include <raylib.h>
 
 #include "utility/appsingleton.h"
 #include "layers/titlelayer.h"
+#include "utility/filereader.h"
 
 namespace Core
 {
 namespace
 {
+constexpr std::string_view k_QuotationsPath {"resources/data/quotes"};
+
 constexpr std::array<std::string_view, 8> k_Blocks =
 {
 "▁","▂","▃","▄","▅","▆","▇","█"
@@ -87,6 +92,23 @@ void Application::GetWebContents()
 
 void Application::Run()
 {
+    // read quotes, if the file throws an error log it and move on. Only one layer ever accesses
+    // this member value so don't need a lock.
+    utility::AppSingleton::GetInstance().qfuture = std::async(std::launch::async, []() -> std::vector<std::string>
+            {
+                utility::FileReader fr;
+                auto quotes = fr.ReadFile(k_QuotationsPath);
+                if (!quotes.has_value())
+                {
+                    auto error = quotes.error();
+                    std::println("{}: {}", error.GetType(), error.GetMessage());
+
+                    return std::vector<std::string> {"unknown..."};
+                }
+
+                return quotes.value();
+            });
+
     const int screenWidth{512};
     const int screenHeight{1024};
 

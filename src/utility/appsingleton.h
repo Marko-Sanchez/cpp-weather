@@ -1,6 +1,10 @@
 #ifndef APPSINGLETON_H
 #define APPSINGLETON_H
 
+#include <future>
+#include <vector>
+#include <string>
+
 #include "weatherdata.h"
 #include "threadsafeslot.h"
 
@@ -27,6 +31,9 @@ class AppSingleton
 
         ThreadSafeSlot weatherslot;
         WeatherData    currentweather = utility::MakeDefaultWeatherData();
+
+        std::future<std::vector<std::string>> qfuture;
+        std::vector<std::string> quotations;
 
         AppSingleton(const AppSingleton&)            = delete;
         AppSingleton(AppSingleton&&)                 = delete;

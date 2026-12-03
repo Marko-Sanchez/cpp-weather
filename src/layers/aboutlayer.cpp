@@ -1,8 +1,11 @@
 #include "aboutlayer.h"
 
-#include <cstdlib>
 #include <raylib.h>
 #include <raymath.h>
+
+#include <algorithm>
+#include <cstdlib>
+#include <random>
 #include <string_view>
 
 #include "render/colordecorator.h"
@@ -10,6 +13,7 @@
 #include "render/imageelement.h"
 #include "render/paneldecorator.h"
 #include "render/textelement.h"
+#include "utility/appsingleton.h"
 #include "titlelayer.h"
 
 namespace Layers
@@ -37,25 +41,18 @@ constexpr std::string_view k_title    {"About"};
 constexpr std::string_view k_subTitle {"Cpp-Weather"};
 constexpr std::string_view k_footer   {"[1] Back | Scroll Wheel / Arrow keys to navigate"};
 
-constexpr std::string_view k_quotationsA =
-    {
-    "Revolution is not a crime; rebellion is justified!"
-    };
-constexpr std::string_view k_quotationsB =
-    {
-    "All reactionaries are paper tigers. In appearance "
-    "the reactionaries are terrifying, but in reality, "
-    "they are not so powerfull."
-    };
-constexpr std::string_view k_quotationsC =
-    {
-    "Yet struggle is inherent in identity "
-    "and without struggle there can be no identity"
-    };
+static std::mt19937 g_RNG {std::random_device{}()};
 
 float MaxScroll(float contentHeight, float screenHeight) noexcept
 {
     return std::max(0.0f, contentHeight - screenHeight);
+}
+
+std::string_view NextQuote(const std::vector<std::string>& quotes)
+{
+    static std::size_t index {0};
+
+    return quotes[index++ % quotes.size()];
 }
 }// anonymous namespace
 
@@ -67,6 +64,15 @@ AboutLayer::AboutLayer()
     m_contentHeight(0.0f),
     m_audioPaused(false)
 {
+
+    if (utility::AppSingleton::GetInstance().qfuture.valid())
+    {
+        utility::AppSingleton::GetInstance().quotations = std::move(utility::AppSingleton::GetInstance().qfuture.get());
+    }
+
+    std::ranges::shuffle(utility::AppSingleton::GetInstance().quotations, g_RNG);
+    const auto& quotes = utility::AppSingleton::GetInstance().quotations;
+
     InitAudioDevice();
 
     m_contentHeight = static_cast<float>(m_screenHeight * 2.0f);
@@ -139,7 +145,7 @@ AboutLayer::AboutLayer()
          (
           std::make_unique<render::TextElement>
           (
-           &m_font, k_quotationsA, m_screenWidth * 0.125f, m_screenHeight * 0.25f, 276.0f, k_fontSizeBody, k_fontSpacing, RED
+           &m_font, NextQuote(quotes), m_screenWidth * 0.125f, m_screenHeight * 0.25f, 276.0f, k_fontSizeBody, k_fontSpacing, RED
           ),
           Fade(GREEN, 0.40f)
          ),
@@ -155,7 +161,7 @@ AboutLayer::AboutLayer()
          (
           std::make_unique<render::TextElement>
           (
-          &m_font, k_quotationsB, m_screenWidth * 0.25f, m_screenHeight * 0.55f, m_screenWidth * 0.50f, k_fontSizeBody, k_fontSpacing, GREEN
+          &m_font, NextQuote(quotes), m_screenWidth * 0.25f, m_screenHeight * 0.55f, m_screenWidth * 0.50f, k_fontSizeBody, k_fontSpacing, GREEN
           ),
           Fade(BLUE, 0.5f)
          ),
@@ -173,7 +179,7 @@ AboutLayer::AboutLayer()
          (
              std::make_unique<render::TextElement>
              (
-              &m_font, k_quotationsC, m_screenWidth * 0.15f, m_screenHeight * 0.75f, m_screenWidth * 0.75f, k_fontSizeBody, k_fontSpacing, RED
+              &m_font, NextQuote(quotes), m_screenWidth * 0.15f, m_screenHeight * 0.75f, m_screenWidth * 0.75f, k_fontSizeBody, k_fontSpacing, RED
              )
          ),
          YELLOW
