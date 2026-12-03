@@ -20,12 +20,13 @@ std::expected<std::vector<std::string>, FileError> FileReader::ReadFile(const st
 
     std::vector<std::string> container;
 
-    std::string line;
+    std::string line, multiline;
     while (std::getline(in, line))
     {
-        if (!line.empty())
+        multiline += line;
+        if (line.empty())
         {
-            container.emplace_back(std::move(line));
+            container.emplace_back(std::move(multiline));
         }
     }
 
